@@ -7,7 +7,7 @@ import {
   ShoppingCart,
   Tag,
 } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AsyncStateView,
@@ -35,6 +35,8 @@ const MATERIAL = 'gold';
 export function ComparePage() {
   const navigate = useNavigate();
   const [selectedWeight, setSelectedWeight] = useState<number | null>(null);
+  const activeWeightChipRef = useRef<HTMLButtonElement | null>(null);
+  const didScrollWeightRef = useRef(false);
 
   const sources = usePriceStore((s) => s.sources);
   const pricesBySource = usePriceStore((s) => s.pricesBySource);
@@ -60,6 +62,21 @@ export function ComparePage() {
   const weight =
     selectedWeight ??
     (weights.includes(1) ? 1 : (weights.length > 0 ? weights[0] : null));
+
+  useEffect(() => {
+    if (didScrollWeightRef.current || weight === null) return;
+    const chip = activeWeightChipRef.current;
+    if (chip) {
+      didScrollWeightRef.current = true;
+      if (typeof chip.scrollIntoView === 'function') {
+        chip.scrollIntoView({
+          behavior: 'auto',
+          inline: 'center',
+          block: 'nearest',
+        });
+      }
+    }
+  }, [weight, weights]);
 
   const comparison = useMemo(() => {
     if (weight === null) return null;
@@ -133,6 +150,7 @@ export function ComparePage() {
                   return (
                     <button
                       key={w}
+                      ref={isSelected ? activeWeightChipRef : undefined}
                       type="button"
                       data-testid={TestIds.compareWeightChip(w)}
                       className={`chip${isSelected ? ' chip--selected' : ''}`}

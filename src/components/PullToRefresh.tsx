@@ -50,12 +50,20 @@ export function PullToRefresh({ onRefresh, children }: PullToRefreshProps) {
     }
   };
 
+  const handleTouchCancel = () => {
+    startY.current = null;
+    if (!refreshing) {
+      setPullY(0);
+    }
+  };
+
   return (
     <div
       style={{ flex: 1, position: 'relative' }}
       onTouchStart={handleTouchStart}
       onTouchMove={handleTouchMove}
       onTouchEnd={handleTouchEnd}
+      onTouchCancel={handleTouchCancel}
     >
       {(pullY > 6 || refreshing) && (
         <div

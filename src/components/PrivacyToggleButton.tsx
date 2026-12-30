@@ -17,6 +17,7 @@ export function PrivacyToggleButton({ testId }: PrivacyToggleButtonProps) {
       className="icon-btn"
       data-testid={testId}
       aria-label={label}
+      aria-pressed={hidden}
       title={label}
       onClick={toggle}
     >

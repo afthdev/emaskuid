@@ -6,7 +6,7 @@ import {
   Gem,
   Star,
 } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import {
   AsyncStateView,
@@ -46,6 +46,8 @@ export function VendorDetailPage({ source: sourceProp }: VendorDetailPageProps) 
   const [selectedType, setSelectedType] = useState<string | null>(null);
   const [loadingHistory, setLoadingHistory] = useState(false);
   const [history, setHistory] = useState<GoldPrice[]>([]);
+  const activeWeightChipRef = useRef<HTMLButtonElement | null>(null);
+  const didScrollWeightRef = useRef(false);
 
   const src = sourceByName(source);
   const rows = useMemo(() => pricesBySource[source] ?? [], [pricesBySource, source]);
@@ -90,6 +92,22 @@ export function VendorDetailPage({ source: sourceProp }: VendorDetailPageProps) 
       return weights.includes(1) ? 1 : weights[0];
     });
   }, [weights]);
+
+  // Auto-scroll active weight chip into view once on mount
+  useEffect(() => {
+    if (didScrollWeightRef.current || selectedWeight === null) return;
+    const chip = activeWeightChipRef.current;
+    if (chip) {
+      didScrollWeightRef.current = true;
+      if (typeof chip.scrollIntoView === 'function') {
+        chip.scrollIntoView({
+          behavior: 'auto',
+          inline: 'center',
+          block: 'nearest',
+        });
+      }
+    }
+  }, [selectedWeight, weights]);
 
   // Fetch history whenever source, material, or selectedWeight changes
   useEffect(() => {
@@ -157,7 +175,11 @@ export function VendorDetailPage({ source: sourceProp }: VendorDetailPageProps) 
         emptyMessage="Toko ini belum mengirim data harga."
         onRetry={() => loadPrices({ force: true })}
       >
-        <div style={{ padding: '8px 16px 28px' }}>
+        <div
+          style={{
+            padding: '8px 16px calc(28px + env(safe-area-inset-bottom, 0px))',
+          }}
+        >
           {/* Header Card */}
           <div
             data-testid={TestIds.vendorHeader}
@@ -270,6 +292,7 @@ export function VendorDetailPage({ source: sourceProp }: VendorDetailPageProps) 
                 return (
                   <button
                     key={w}
+                    ref={selected ? activeWeightChipRef : undefined}
                     type="button"
                     data-testid={TestIds.vendorWeightChip(w)}
                     className={`chip${selected ? ' chip--selected' : ''}`}
@@ -420,7 +443,7 @@ export function VendorDetailPage({ source: sourceProp }: VendorDetailPageProps) 
                       Buyback {Fmt.rupiah(p.buybackPrice)}
                     </div>
                   </div>
-                  <div style={{ width: 116, flexShrink: 0 }}>
+                  <div style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
                     <PriceText
                       value={Fmt.rupiah(p.sellPrice)}
                       align="right"

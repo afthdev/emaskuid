@@ -1,4 +1,4 @@
-import { useId, useState, type PointerEvent } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { TestIds } from '../core/testing/testIds';
 import { Fmt } from '../core/utils/formatters';
 import type { GoldPrice } from '../data/models';
@@ -79,7 +79,35 @@ function buildSmoothPath(points: Point[]): string {
 /** 1:1 interactive gold area-line chart matching VendorDetailPage's fl_chart. */
 export function PriceLineChart({ history }: PriceLineChartProps) {
   const gradientId = useId();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [measuredWidth, setMeasuredWidth] = useState<number>(460);
   const [activeIdx, setActiveIdx] = useState<number | null>(null);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+
+    const updateWidth = () => {
+      const next = Math.round(el.getBoundingClientRect().width);
+      if (next > 0) {
+        setMeasuredWidth(next);
+      }
+    };
+
+    updateWidth();
+
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const next = Math.round(entry.contentRect.width);
+        if (next > 0) {
+          setMeasuredWidth(next);
+        }
+      }
+    });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   const data = history.filter((p) => p.sellPrice != null);
   if (data.length < 2) {
@@ -110,13 +138,13 @@ export function PriceLineChart({ history }: PriceLineChartProps) {
   const maxY = maxV + pad;
   const spanY = Math.max(maxY - minY, 1);
 
-  const width = 460;
+  const width = Math.max(220, measuredWidth);
   const height = 210;
-  const padLeft = 66;
-  const padRight = 10;
+  const padLeft = 64;
+  const padRight = 12;
   const padTop = 10;
   const padBottom = 26;
-  const plotW = width - padLeft - padRight;
+  const plotW = Math.max(40, width - padLeft - padRight);
   const plotH = height - padTop - padBottom;
 
   const points: Point[] = ordered.map((item, i) => {
@@ -147,6 +175,7 @@ export function PriceLineChart({ history }: PriceLineChartProps) {
 
   const updateActive = (e: PointerEvent<SVGSVGElement>) => {
     const rect = e.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return;
     const relX = ((e.clientX - rect.left) / rect.width) * width;
     const clamped = Math.max(padLeft, Math.min(padLeft + plotW, relX));
     const idx = Math.round(((clamped - padLeft) / plotW) * (points.length - 1));
@@ -156,16 +185,23 @@ export function PriceLineChart({ history }: PriceLineChartProps) {
   const activePoint = activeIdx !== null ? points[activeIdx] : null;
 
   return (
-    <div style={{ position: 'relative', width: '100%', height: 210 }}>
+    <div
+      ref={containerRef}
+      style={{
+        position: 'relative',
+        width: '100%',
+        height: 210,
+        overflow: 'hidden',
+      }}
+    >
       <svg
         viewBox={`0 0 ${width} ${height}`}
-        preserveAspectRatio="none"
         style={{
           width: '100%',
           height: '100%',
           touchAction: 'pan-y',
           display: 'block',
-          overflow: 'visible',
+          overflow: 'hidden',
         }}
         onPointerMove={updateActive}
         onPointerDown={updateActive}
@@ -205,14 +241,20 @@ export function PriceLineChart({ history }: PriceLineChartProps) {
         ))}
 
         {/* X labels */}
-        {xTickIndices.map((idx) => {
+        {xTickIndices.map((idx, tickPos) => {
           const p = points[idx];
+          const anchor =
+            tickPos === 0
+              ? 'start'
+              : tickPos === xTickIndices.length - 1
+                ? 'end'
+                : 'middle';
           return (
             <text
               key={idx}
               x={p.x}
               y={height - 6}
-              textAnchor="middle"
+              textAnchor={anchor}
               fill="var(--on-surface-variant)"
               fontSize={10.5}
             >

@@ -159,6 +159,7 @@ export const Fmt = {
   shortMaterialType(raw: string | null | undefined): string {
     if (!raw || raw.trim().length === 0) return 'Emas';
     const cleaned = raw.trim().replace(/\s+/g, ' ');
+    if (cleaned.toLowerCase() === 'unknown') return 'Emas';
     if (cleaned.length <= 42) return cleaned;
     return `${cleaned.slice(0, 39)}...`;
   },

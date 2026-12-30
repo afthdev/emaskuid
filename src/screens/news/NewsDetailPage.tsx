@@ -78,7 +78,11 @@ export function NewsDetailPage({ item: itemProp }: NewsDetailPageProps) {
         <h1 className="app-bar-title">Berita</h1>
       </header>
 
-      <article style={{ padding: '8px 16px 32px' }}>
+      <article
+        style={{
+          padding: '8px 16px calc(28px + env(safe-area-inset-bottom, 0px))',
+        }}
+      >
         {safeCover && !imgFailed && (
           <div
             style={{

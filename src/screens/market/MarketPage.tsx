@@ -58,8 +58,8 @@ export function MarketPage() {
       <div style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
         <AsyncStateView
           loading={loading}
-          hasData={sources.length > 0}
-          error={error}
+          hasData={items.length > 0}
+          error={sources.length === 0 ? error : null}
           emptyMessage="Tidak ada toko yang cocok."
           onRetry={() => loadPrices({ force: true })}
         >
@@ -108,54 +108,57 @@ function VendorTile({
 }) {
   return (
     <div
-      data-testid={TestIds.marketVendorItem(source.name)}
-      className="card card--interactive"
-      role="button"
-      tabIndex={0}
-      onClick={onOpen}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpen();
-        }
-      }}
+      className="card"
       style={{
-        padding: 14,
         display: 'flex',
         alignItems: 'center',
-        gap: 12,
+        overflow: 'hidden',
+        paddingRight: 6,
       }}
     >
-      <VendorAvatar name={source.displayName} imageUrl={source.favicon} />
+      <button
+        type="button"
+        data-testid={TestIds.marketVendorItem(source.name)}
+        className="card-action-btn"
+        onClick={onOpen}
+        style={{
+          flex: 1,
+          minWidth: 0,
+          gap: 12,
+          padding: '14px 8px 14px 14px',
+        }}
+      >
+        <VendorAvatar name={source.displayName} imageUrl={source.favicon} />
 
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-          <span
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+            <span
+              className="clamp-1"
+              style={{ fontWeight: 800, fontSize: 15 }}
+            >
+              {source.displayName}
+            </span>
+            {isPrimary && (
+              <Pill
+                text="Utama"
+                icon={<Star size={12} fill="currentColor" />}
+              />
+            )}
+          </div>
+          <div
             className="clamp-1"
-            style={{ fontWeight: 800, fontSize: 15 }}
+            style={{
+              marginTop: 3,
+              fontSize: 12.5,
+              color: 'var(--on-surface-variant)',
+            }}
           >
-            {source.displayName}
-          </span>
-          {isPrimary && (
-            <Pill
-              text="Utama"
-              icon={<Star size={12} fill="currentColor" />}
-            />
-          )}
+            {refPrice == null
+              ? 'Harga belum tersedia'
+              : `1 gr ${Fmt.rupiah(refPrice.sellPrice)} • buyback ${Fmt.rupiahCompact(refPrice.buybackPrice)}`}
+          </div>
         </div>
-        <div
-          className="clamp-1"
-          style={{
-            marginTop: 3,
-            fontSize: 12.5,
-            color: 'var(--on-surface-variant)',
-          }}
-        >
-          {refPrice == null
-            ? 'Harga belum tersedia'
-            : `1 gr ${Fmt.rupiah(refPrice.sellPrice)} • buyback ${Fmt.rupiahCompact(refPrice.buybackPrice)}`}
-        </div>
-      </div>
+      </button>
 
       <button
         type="button"
@@ -164,10 +167,7 @@ function VendorTile({
         aria-label={watched ? 'Lepas pantauan' : 'Pantau harga'}
         title={watched ? 'Lepas pantauan' : 'Pantau harga'}
         aria-pressed={watched}
-        onClick={(e) => {
-          e.stopPropagation();
-          onToggleWatch();
-        }}
+        onClick={onToggleWatch}
         style={{
           color: watched ? 'var(--primary)' : 'var(--on-surface-variant)',
         }}

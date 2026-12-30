@@ -84,108 +84,106 @@ function NewsCard({
   return (
     <article
       data-testid={TestIds.newsItem(item.url)}
-      className="card card--interactive"
-      role="button"
-      tabIndex={0}
-      onClick={onOpenExternal}
-      onKeyDown={(e) => {
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onOpenExternal();
-        }
-      }}
+      className="card"
       style={{ overflow: 'hidden' }}
     >
-      {safeCover && (
-        <div
-          style={{
-            width: '100%',
-            aspectRatio: '16 / 9',
-            backgroundColor: 'var(--surface-container-highest)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            overflow: 'hidden',
-          }}
-        >
-          {imgFailed ? (
-            <ImageOff size={28} style={{ color: 'var(--outline)' }} />
-          ) : (
-            <img
-              src={safeCover}
-              alt={item.title}
-              loading="lazy"
-              referrerPolicy="no-referrer"
-              onError={() => setImgFailed(true)}
-              style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-            />
-          )}
-        </div>
-      )}
-
-      <div style={{ padding: 14 }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          <Pill text={item.category || 'Berita'} />
-          <span style={{ fontSize: 11.5, color: 'var(--on-surface-variant)' }}>
-            {item.publishedAt}
-          </span>
-        </div>
-
-        <h3
-          className="clamp-3"
-          style={{
-            margin: '8px 0 0',
-            fontWeight: 800,
-            fontSize: 15,
-            lineHeight: 1.3,
-          }}
-        >
-          {item.title}
-        </h3>
-
-        {item.summary.length > 0 && (
-          <p
-            className="clamp-2"
+      <button
+        type="button"
+        className="card-action-btn"
+        onClick={onOpenExternal}
+        style={{
+          display: 'block',
+          padding: 0,
+        }}
+      >
+        {safeCover && (
+          <div
             style={{
-              margin: '6px 0 0',
-              fontSize: 12.5,
-              color: 'var(--on-surface-variant)',
-              lineHeight: 1.4,
+              width: '100%',
+              aspectRatio: '16 / 9',
+              backgroundColor: 'var(--surface-container-highest)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              overflow: 'hidden',
             }}
           >
-            {item.summary}
-          </p>
+            {imgFailed ? (
+              <ImageOff size={28} style={{ color: 'var(--outline)' }} />
+            ) : (
+              <img
+                src={safeCover}
+                alt={item.title}
+                loading="lazy"
+                referrerPolicy="no-referrer"
+                onError={() => setImgFailed(true)}
+                style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+              />
+            )}
+          </div>
         )}
 
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            gap: 4,
-            marginTop: 10,
-          }}
-        >
-          <Globe size={14} style={{ flexShrink: 0 }} />
-          <span
-            className="clamp-1"
-            style={{ flex: 1, fontSize: 12, fontWeight: 600 }}
-          >
-            {item.displayName}
-          </span>
-          <button
-            type="button"
-            className="btn-text"
-            data-testid={TestIds.newsSummaryButton(item.url)}
-            onClick={(e) => {
-              e.stopPropagation();
-              onOpenSummary();
+        <div style={{ padding: '14px 14px 8px' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <Pill text={item.category || 'Berita'} />
+            <span style={{ fontSize: 11.5, color: 'var(--on-surface-variant)' }}>
+              {item.publishedAt}
+            </span>
+          </div>
+
+          <h3
+            className="clamp-3"
+            style={{
+              margin: '8px 0 0',
+              fontWeight: 800,
+              fontSize: 15,
+              lineHeight: 1.3,
             }}
-            style={{ padding: '4px 8px', fontSize: 12 }}
           >
-            <FileText size={15} />
-            <span>Ringkasan</span>
-          </button>
+            {item.title}
+          </h3>
+
+          {item.summary.length > 0 && (
+            <p
+              className="clamp-2"
+              style={{
+                margin: '6px 0 0',
+                fontSize: 12.5,
+                color: 'var(--on-surface-variant)',
+                lineHeight: 1.4,
+              }}
+            >
+              {item.summary}
+            </p>
+          )}
         </div>
+      </button>
+
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 4,
+          padding: '2px 8px 8px 14px',
+        }}
+      >
+        <Globe size={14} style={{ flexShrink: 0 }} />
+        <span
+          className="clamp-1"
+          style={{ flex: 1, fontSize: 12, fontWeight: 600 }}
+        >
+          {item.displayName}
+        </span>
+        <button
+          type="button"
+          className="btn-text"
+          data-testid={TestIds.newsSummaryButton(item.url)}
+          onClick={onOpenSummary}
+          style={{ padding: '6px 10px', fontSize: 12 }}
+        >
+          <FileText size={15} />
+          <span>Ringkasan</span>
+        </button>
       </div>
     </article>
   );

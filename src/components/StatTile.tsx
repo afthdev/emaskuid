@@ -55,7 +55,7 @@ export function StatTile({
           sensitive={sensitive}
           color={valueColor ?? 'var(--on-surface)'}
           style={{
-            fontSize: dense ? 14 : 17,
+            fontSize: dense ? 'clamp(12px, 3.3vw, 14.5px)' : 17,
             fontWeight: 800,
           }}
         />

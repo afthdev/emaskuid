@@ -303,8 +303,8 @@ function SavingsTxTile({
 
       <div
         style={{
-          width: 118,
           flexShrink: 0,
+          whiteSpace: 'nowrap',
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'flex-end',

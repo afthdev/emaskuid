@@ -9,7 +9,7 @@ import {
   Plus,
   PlusCircle,
 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   AsyncStateView,
@@ -53,6 +53,27 @@ export function DashboardPage() {
 
   const [aboutOpen, setAboutOpen] = useState(false);
   const [apiHealthy, setApiHealthy] = useState<boolean | null>(null);
+  const aboutButtonRef = useRef<HTMLButtonElement>(null);
+  const aboutDialogRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!aboutOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    aboutDialogRef.current?.focus();
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setAboutOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener('keydown', onKeyDown);
+      aboutButtonRef.current?.focus();
+    };
+  }, [aboutOpen]);
 
   const hasData = Object.keys(pricesBySource).length > 0;
   const perGram = primary ? (valuationPerGram(primary) ?? 0) : 0;
@@ -91,6 +112,7 @@ export function DashboardPage() {
         <div className="app-bar-actions">
           <PrivacyToggleButton testId={TestIds.dashPrivacyToggle} />
           <button
+            ref={aboutButtonRef}
             type="button"
             className="icon-btn"
             data-testid={TestIds.dashAbout}
@@ -134,9 +156,11 @@ export function DashboardPage() {
                   }}
                 >
                   <span
+                    className="clamp-1"
                     style={{
                       flex: 1,
-                      color: 'rgba(255,255,255,0.72)',
+                      minWidth: 0,
+                      color: 'rgba(255,255,255,0.92)',
                       fontWeight: 600,
                       fontSize: 14,
                     }}
@@ -147,10 +171,15 @@ export function DashboardPage() {
                     style={{
                       padding: '5px 10px',
                       borderRadius: 9,
-                      backgroundColor: 'rgba(255,255,255,0.16)',
+                      backgroundColor: 'rgba(0,0,0,0.28)',
                       color: '#FFFFFF',
                       fontSize: 12,
                       fontWeight: 700,
+                      maxWidth: '48%',
+                      overflow: 'hidden',
+                      textOverflow: 'ellipsis',
+                      whiteSpace: 'nowrap',
+                      flexShrink: 1,
                     }}
                   >
                     {primaryDisplayName}
@@ -188,8 +217,8 @@ export function DashboardPage() {
                     style={{
                       width: 1,
                       height: 34,
-                      marginRight: 12,
-                      background: 'rgba(255,255,255,0.24)',
+                      margin: '0 8px',
+                      background: 'rgba(255,255,255,0.28)',
                       flexShrink: 0,
                     }}
                   />
@@ -202,8 +231,8 @@ export function DashboardPage() {
                     style={{
                       width: 1,
                       height: 34,
-                      marginRight: 12,
-                      background: 'rgba(255,255,255,0.24)',
+                      margin: '0 8px',
+                      background: 'rgba(255,255,255,0.28)',
                       flexShrink: 0,
                     }}
                   />
@@ -219,8 +248,8 @@ export function DashboardPage() {
                     color={
                       hasPrice
                         ? pl >= 0
-                          ? '#B9F6CA'
-                          : '#FFCDD2'
+                          ? '#D4FDE0'
+                          : '#FFDCE0'
                         : undefined
                     }
                   />
@@ -230,7 +259,7 @@ export function DashboardPage() {
                   <p
                     style={{
                       margin: '12px 0 0',
-                      color: 'rgba(255,255,255,0.85)',
+                      color: 'rgba(255,255,255,0.92)',
                       fontSize: 12.5,
                       lineHeight: 1.4,
                     }}
@@ -472,12 +501,14 @@ export function DashboardPage() {
         <div
           className="dialog-backdrop"
           onClick={() => setAboutOpen(false)}
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="about-dialog-title"
         >
           <div
+            ref={aboutDialogRef}
             className="dialog-box"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="about-dialog-title"
+            tabIndex={-1}
             data-testid={TestIds.dashAboutDialog}
             onClick={(e) => e.stopPropagation()}
           >
@@ -579,11 +610,11 @@ function HeroMetric({
   sensitive?: boolean;
 }) {
   return (
-    <div style={{ flex: 1, minWidth: 0, paddingRight: 10 }}>
+    <div style={{ flex: 1, minWidth: 0 }}>
       <div
         className="clamp-1"
         style={{
-          color: 'rgba(255,255,255,0.72)',
+          color: 'rgba(255,255,255,0.92)',
           fontSize: 11.5,
         }}
       >
@@ -597,7 +628,7 @@ function HeroMetric({
           color={color ?? '#FFFFFF'}
           style={{
             fontWeight: 800,
-            fontSize: 15,
+            fontSize: 'clamp(12px, 3.4vw, 15px)',
           }}
         />
       </div>
@@ -650,7 +681,7 @@ function DashboardTxTile({ tx }: { tx: Transaction }) {
           {tx.vendorName} • {Fmt.date(tx.date)}
         </div>
       </div>
-      <div style={{ width: 112, flexShrink: 0 }}>
+      <div style={{ flexShrink: 0, whiteSpace: 'nowrap' }}>
         <PriceText
           value={Fmt.rupiah(transactionTotal(tx))}
           sensitive

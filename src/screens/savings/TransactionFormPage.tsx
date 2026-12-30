@@ -87,6 +87,7 @@ export function TransactionFormPage({
   const [priceEdited, setPriceEdited] = useState<boolean>(() => isEdit);
   const [loadingPrice, setLoadingPrice] = useState(false);
   const [suggested, setSuggested] = useState<GoldPrice | null>(null);
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [errors, setErrors] = useState<{
     vendor?: string;
     weight?: string;
@@ -269,7 +270,7 @@ export function TransactionFormPage({
         onSubmit={handleSubmit}
         noValidate
         style={{
-          padding: '8px 16px 28px',
+          padding: '8px 16px calc(28px + env(safe-area-inset-bottom, 0px))',
           display: 'flex',
           flexDirection: 'column',
           gap: 14,
@@ -553,7 +554,14 @@ export function TransactionFormPage({
               {weight === null ? '' : ` • ${Fmt.gram(weight)}`}
             </div>
           </div>
-          <div style={{ fontWeight: 800, fontSize: 17 }}>
+          <div
+            style={{
+              fontWeight: 800,
+              fontSize: 17,
+              flexShrink: 0,
+              whiteSpace: 'nowrap',
+            }}
+          >
             {Fmt.rupiah(total)}
           </div>
         </div>
@@ -590,16 +598,65 @@ export function TransactionFormPage({
             <span>{isEdit ? 'Simpan Perubahan' : 'Simpan Transaksi'}</span>
           </button>
 
-          {isEdit && (
+          {isEdit && !confirmDelete && (
             <button
               type="button"
               className="btn-outlined btn-outlined--tall btn-outlined--danger"
               data-testid={TestIds.formDelete}
-              onClick={handleDelete}
+              onClick={() => setConfirmDelete(true)}
             >
               <Trash2 size={18} />
               <span>Hapus</span>
             </button>
+          )}
+
+          {isEdit && confirmDelete && (
+            <div
+              role="region"
+              aria-label="Konfirmasi hapus transaksi"
+              style={{
+                padding: 14,
+                borderRadius: 14,
+                backgroundColor: 'var(--error-container-soft)',
+                color: 'var(--on-error-container)',
+                display: 'flex',
+                flexDirection: 'column',
+                gap: 10,
+              }}
+            >
+              <div style={{ fontSize: 13.5, fontWeight: 700, lineHeight: 1.4 }}>
+                Hapus transaksi ini secara permanen?
+              </div>
+              <div style={{ display: 'flex', gap: 10 }}>
+                <button
+                  type="button"
+                  className="btn-outlined"
+                  onClick={() => setConfirmDelete(false)}
+                  style={{
+                    flex: 1,
+                    borderRadius: 12,
+                    color: 'var(--on-error-container)',
+                    borderColor: 'var(--on-error-container)',
+                  }}
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  className="btn-filled"
+                  onClick={handleDelete}
+                  style={{
+                    flex: 1,
+                    minHeight: 44,
+                    borderRadius: 12,
+                    background: 'var(--error)',
+                    color: 'var(--surface)',
+                  }}
+                >
+                  Ya, Hapus
+                </button>
+              </div>
+            </div>
           )}
         </div>
       </form>

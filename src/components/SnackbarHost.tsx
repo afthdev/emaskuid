@@ -26,8 +26,14 @@ export function SnackbarHost() {
             background: 'transparent',
             color: 'inherit',
             cursor: 'pointer',
-            padding: 4,
+            width: 44,
+            height: 44,
+            margin: '-6px -8px -6px 0',
+            borderRadius: 999,
             display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            flexShrink: 0,
           }}
         >
           <X size={18} />
