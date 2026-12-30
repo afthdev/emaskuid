@@ -55,6 +55,7 @@ describe('Automation & TestIds contract', () => {
     ]) {
       expect(screen.getAllByTestId(id)).toHaveLength(1);
     }
+    expect(screen.getByText('Crafted by afthdev.ai')).toBeInTheDocument();
   });
 
   it('tapping a tab by its id switches pages', async () => {

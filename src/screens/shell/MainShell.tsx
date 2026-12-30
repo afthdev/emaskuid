@@ -50,6 +50,9 @@ export function MainShell() {
       <OfflineBanner />
       <main className="page-body page-body--with-nav">
         <Outlet />
+        <footer className="app-watermark">
+          <span>Crafted by afthdev.ai</span>
+        </footer>
       </main>
       <nav
         className="bottom-nav"

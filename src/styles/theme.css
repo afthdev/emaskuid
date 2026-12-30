@@ -246,6 +246,15 @@ textarea {
   padding-bottom: calc(var(--nav-height) + env(safe-area-inset-bottom, 0px));
 }
 
+.app-watermark {
+  padding: 4px 16px 16px;
+  text-align: center;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--on-surface-variant);
+}
+
 /* Card */
 .card {
   background: var(--surface-container-low);
